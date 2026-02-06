@@ -1,0 +1,180 @@
+/* Dashboard - Estilos interactivos */
+
+.dash-quality-card {
+  animation: dashCardEnter 0.6s ease-out;
+  cursor: default;
+  transition: transform 0.3s ease;
+}
+
+.dash-quality-card:hover {
+  transform: translateY(-4px);
+}
+
+.dash-field-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-field-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.dash-quality-card.buena {
+  animation: dashCardEnter 0.6s ease-out, dashGlowGood 3s ease-in-out infinite 0.6s;
+}
+
+.dash-quality-card.regular {
+  animation: dashCardEnter 0.6s ease-out, dashGlowWarning 2.5s ease-in-out infinite 0.6s;
+}
+
+.dash-quality-card.mala {
+  animation: dashCardEnter 0.6s ease-out, dashGlowDanger 2s ease-in-out infinite 0.6s;
+}
+
+@keyframes dashCardEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dashGlowGood {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(16, 185, 129, 0.4);
+  }
+}
+
+@keyframes dashGlowWarning {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(245, 158, 11, 0.4);
+  }
+}
+
+@keyframes dashGlowDanger {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.45);
+  }
+}
+
+/* Icono de calidad animado */
+.dash-quality-icon {
+  display: inline-block;
+  animation: dashIconPop 0.5s ease-out 0.3s both;
+}
+
+.dash-quality-icon.buena {
+  animation: dashIconPop 0.5s ease-out 0.3s both, dashIconBreathe 4s ease-in-out infinite 1s;
+}
+
+.dash-quality-icon.regular {
+  animation: dashIconPop 0.5s ease-out 0.3s both, dashIconPulse 2.5s ease-in-out infinite 1s;
+}
+
+.dash-quality-icon.mala {
+  animation: dashIconPop 0.5s ease-out 0.3s both, dashIconAlert 1.5s ease-in-out infinite 1s;
+}
+
+@keyframes dashIconPop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dashIconBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes dashIconPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.9; }
+}
+
+@keyframes dashIconAlert {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.1); }
+  50% { transform: scale(1); }
+  75% { transform: scale(1.08); }
+}
+
+/* Texto de calidad con entrada */
+.dash-quality-text {
+  animation: dashTextSlide 0.5s ease-out 0.4s both;
+}
+
+@keyframes dashTextSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Botón refrescar */
+.dash-refresh-btn {
+  transition: all 0.3s ease;
+}
+
+.dash-refresh-btn:hover {
+  transform: rotate(180deg) scale(1.1);
+}
+
+.dash-refresh-btn:active {
+  transform: rotate(180deg) scale(0.95);
+}
+
+.dash-refresh-btn.loading {
+  animation: dashSpin 1s linear infinite;
+}
+
+@keyframes dashSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Header con animación */
+.dash-header {
+  animation: dashHeaderFade 0.5s ease-out;
+}
+
+@keyframes dashHeaderFade {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading con puntos animados */
+.dash-loading {
+  animation: dashLoadingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dashLoadingPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+

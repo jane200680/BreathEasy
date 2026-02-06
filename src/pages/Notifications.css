@@ -1,0 +1,135 @@
+/* Notificaciones - Estilos llamativos e interactivos */
+
+.notif-activate-card {
+  position: relative;
+  overflow: hidden;
+  animation: cardSlideIn 0.5s ease-out;
+}
+
+.notif-activate-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle at center,
+    rgba(16, 185, 129, 0.15) 0%,
+    transparent 50%
+  );
+  animation: pulseGlow 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.notif-activate-card.activated::before {
+  animation: none;
+  opacity: 0.5;
+}
+
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+/* Botón de activar - llamativo */
+.notif-activate-btn {
+  position: relative;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+  animation: btnPulse 2s ease-in-out infinite;
+}
+
+.notif-activate-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 28px rgba(16, 185, 129, 0.6);
+}
+
+.notif-activate-btn:active {
+  transform: scale(0.98);
+}
+
+@keyframes btnPulse {
+  0%, 100% {
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    box-shadow: 0 4px 30px rgba(16, 185, 129, 0.7);
+  }
+}
+
+/* Icono de campana animado */
+.notif-bell-icon {
+  display: inline-block;
+  animation: bellRing 2s ease-in-out infinite;
+}
+
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(-15deg); }
+  20%, 40% { transform: rotate(15deg); }
+  50% { transform: rotate(0deg); }
+}
+
+/* Badge activado con efecto */
+.notif-activated-badge {
+  animation: badgePop 0.4s ease-out;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.8); opacity: 0; }
+  70% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Items de alerta con entrada suave */
+.notif-alert-item {
+  animation: alertSlideIn 0.4s ease-out;
+}
+
+@keyframes alertSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Borde brillante animado */
+.notif-card-border {
+  position: relative;
+}
+
+.notif-card-border:not(.activated) {
+  animation: cardBorderPulse 3s ease-in-out infinite;
+}
+
+@keyframes cardBorderPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 0 20px rgba(16, 185, 129, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5), 0 0 30px rgba(16, 185, 129, 0.35);
+  }
+}
+
+/* Botón limpiar con hover */
+.notif-clear-btn:hover {
+  background: rgba(148, 163, 184, 0.1) !important;
+  border-color: var(--slate-500) !important;
+  color: var(--slate-300) !important;
+}
