@@ -161,7 +161,7 @@ export default function Register() {
               }}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             >
-              {showPassword ? '🙈' : '👁'}
+              {showPassword ? '🔒' : '👁'}
             </button>
           </div>
           <div style={{ height: '1rem' }} />

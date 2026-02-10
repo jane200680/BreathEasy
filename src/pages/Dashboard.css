@@ -137,15 +137,15 @@
 }
 
 .dash-refresh-btn:hover {
-  transform: rotate(180deg) scale(1.1);
+  transform: scale(1.05);
 }
 
 .dash-refresh-btn:active {
-  transform: rotate(180deg) scale(0.95);
+  transform: scale(0.98);
 }
 
 .dash-refresh-btn.loading {
-  animation: dashSpin 1s linear infinite;
+  opacity: 0.8;
 }
 
 @keyframes dashSpin {

@@ -71,3 +71,11 @@ npm run dev
 - `npm run dev` - Servidor de desarrollo
 - `npm run build` - Build de producción
 - `npm run preview` - Vista previa del build
+
+## Despliegue en internet (DigitalOcean)
+
+Para subir la app a un servidor en DigitalOcean (Droplet con Nginx), sigue la guía:
+
+**[DEPLOY-DIGITALOCEAN.md](DEPLOY-DIGITALOCEAN.md)**
+
+Incluye: crear el Droplet, instalar Nginx y Node, subir el build y opcionalmente HTTPS con Let's Encrypt. En la carpeta `deploy/` hay configuración de Nginx y scripts para desplegar desde tu PC.

@@ -10,6 +10,9 @@ import {
   onAuthStateChanged,
   updateProfile,
   sendPasswordResetEmail,
+  signInWithPopup,
+  GoogleAuthProvider,
+  OAuthProvider,
 } from 'firebase/auth'
 import { DEMO_USERS, USE_LOCAL_AUTH_FALLBACK } from '../config'
 
@@ -160,6 +163,67 @@ export function AuthProvider({ children }) {
     return { success: true }
   }
 
+  const loginWithGoogle = async () => {
+    if (!useFirebase) return { success: false, error: 'Inicio con Google solo disponible con Firebase.' }
+    try {
+      const auth = getFirebaseAuth()
+      if (!auth) return { success: false, error: 'Firebase no configurado' }
+      const provider = new GoogleAuthProvider()
+      const userCredential = await signInWithPopup(auth, provider)
+      const fbUser = userCredential.user
+      setUser({
+        email: fbUser.email,
+        name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Usuario',
+        uid: fbUser.uid,
+      })
+      return { success: true }
+    } catch (e) {
+      if (e.code === 'auth/popup-closed-by-user') {
+        return { success: false, error: 'Se cerró la ventana. Intenta de nuevo.' }
+      }
+      const msg =
+        e.code === 'auth/popup-blocked'
+          ? 'El navegador bloqueó la ventana. Permite ventanas emergentes para este sitio.'
+          : e.code === 'auth/cancelled-popup-request'
+            ? 'Intenta de nuevo.'
+            : e.message || 'Error al iniciar sesión con Google'
+      return { success: false, error: msg }
+    }
+  }
+
+  const loginWithApple = async () => {
+    if (!useFirebase) return { success: false, error: 'Inicio con Apple solo disponible con Firebase.' }
+    try {
+      const auth = getFirebaseAuth()
+      if (!auth) return { success: false, error: 'Firebase no configurado' }
+      const provider = new OAuthProvider('apple.com')
+      provider.addScope('email')
+      provider.addScope('name')
+      const userCredential = await signInWithPopup(auth, provider)
+      const fbUser = userCredential.user
+      const name = fbUser.displayName || fbUser.email?.split('@')[0] || 'Usuario'
+      setUser({
+        email: fbUser.email,
+        name,
+        uid: fbUser.uid,
+      })
+      return { success: true }
+    } catch (e) {
+      if (e.code === 'auth/popup-closed-by-user') {
+        return { success: false, error: 'Se cerró la ventana. Intenta de nuevo.' }
+      }
+      const msg =
+        e.code === 'auth/popup-blocked'
+          ? 'El navegador bloqueó la ventana. Permite ventanas emergentes para este sitio.'
+          : e.code === 'auth/cancelled-popup-request'
+            ? 'Intenta de nuevo.'
+            : e.code === 'auth/operation-not-allowed'
+              ? 'Activa "Apple" en Firebase > Authentication > Sign-in method'
+              : e.message || 'Error al iniciar sesión con Apple'
+      return { success: false, error: msg }
+    }
+  }
+
   const resetPassword = async (email) => {
     if (!useFirebase) return { success: false, error: 'Recupera tu contraseña desde la configuración del administrador.' }
     try {
@@ -189,7 +253,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, resetPassword, useFirebase }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, resetPassword, loginWithGoogle, loginWithApple, useFirebase }}>
       {children}
     </AuthContext.Provider>
   )

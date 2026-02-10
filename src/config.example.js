@@ -1,25 +1,18 @@
-/**
- * CONFIGURACIÓN - Monitoreo CO2
- * Copia este archivo a config.js y añade tus claves.
- *
- * 1. THINGSPEAK: Obtén tu Read API Key en ThingSpeak.com
- * 2. FIREBASE: Crea un proyecto en console.firebase.google.com
- */
 
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAop-sgudUE3Nq_OKq4b6Y9hETagXzSd80',
+  authDomain: 'appco2-c11a1.firebaseapp.com',
+  projectId: 'appco2-c11a1',
+  storageBucket: 'appco2-c11a1.firebasestorage.app',
+  messagingSenderId: '719012700937',
+  appId: '1:719012700937:web:f1d102a771d9d4b422e9d8',
 }
 
 export const USE_LOCAL_AUTH_FALLBACK = false
 
 export const THINGSPEAK_CONFIG = {
-  channelId: 9,
-  readApiKey: '',
+  channelId: 3217692,
+  readApiKey: 'V70PMF0ZATPTJ5KB',
   results: 100,
   fieldMapping: {
     field1: 'Lectura sensor',

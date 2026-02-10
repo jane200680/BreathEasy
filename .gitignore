@@ -11,6 +11,7 @@ dist/
 
 # Config con claves (copia config.example.js a config.js)
 src/config.js
+AppMonitoreoCO2/
 
 # Logs
 *.log

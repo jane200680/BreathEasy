@@ -8,8 +8,10 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [appleLoading, setAppleLoading] = useState(false)
   const [resetSent, setResetSent] = useState(false)
-  const { login, user, resetPassword } = useAuth()
+  const { login, user, resetPassword, loginWithGoogle, loginWithApple, useFirebase } = useAuth()
   const navigate = useNavigate()
 
   if (user) {
@@ -87,7 +89,7 @@ export default function Login() {
             marginBottom: '0.25rem',
           }}
         >
-          Respira tranquilo.
+          BreathEasy
         </h1>
         <p
           style={{
@@ -97,7 +99,7 @@ export default function Login() {
             marginBottom: '2rem',
           }}
         >
-          Monitorea la calidad del aire en tiempo real.
+          Monitorea la calidad del aire en tiempo real
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -189,7 +191,7 @@ export default function Login() {
               }}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             >
-              {showPassword ? '🙈' : '👁'}
+              {showPassword ? '🔒' : '👁'}
             </button>
           </div>
           <div style={{ textAlign: 'right', marginBottom: '1.5rem' }}>
@@ -247,6 +249,7 @@ export default function Login() {
         <div style={{ display: 'flex', gap: '0.75rem' }}>
           <button
             type="button"
+            disabled={!useFirebase || googleLoading}
             style={{
               flex: 1,
               padding: '0.75rem',
@@ -256,19 +259,32 @@ export default function Login() {
               borderRadius: 12,
               color: 'white',
               fontSize: '0.9rem',
-              cursor: 'pointer',
+              cursor: !useFirebase || googleLoading ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.5rem',
+              opacity: !useFirebase ? 0.6 : 1,
             }}
-            onClick={() => setError('Inicio con Google próximamente.')}
+            onClick={async () => {
+              setError('')
+              setResetSent(false)
+              setGoogleLoading(true)
+              try {
+                const result = await loginWithGoogle()
+                if (result.success) navigate('/')
+                else setError(result.error)
+              } finally {
+                setGoogleLoading(false)
+              }
+            }}
           >
             <span style={{ fontSize: '1.1rem' }}>G</span>
-            Google
+            {googleLoading ? 'Conectando...' : 'Google'}
           </button>
           <button
             type="button"
+            disabled={!useFirebase || appleLoading}
             style={{
               flex: 1,
               padding: '0.75rem',
@@ -278,16 +294,28 @@ export default function Login() {
               borderRadius: 12,
               color: 'white',
               fontSize: '0.9rem',
-              cursor: 'pointer',
+              cursor: !useFirebase || appleLoading ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.5rem',
+              opacity: !useFirebase ? 0.6 : 1,
             }}
-            onClick={() => setError('Inicio con Apple próximamente.')}
+            onClick={async () => {
+              setError('')
+              setResetSent(false)
+              setAppleLoading(true)
+              try {
+                const result = await loginWithApple()
+                if (result.success) navigate('/')
+                else setError(result.error)
+              } finally {
+                setAppleLoading(false)
+              }
+            }}
           >
             <span style={{ fontSize: '1.1rem' }}></span>
-            Apple
+            {appleLoading ? 'Conectando...' : 'Apple'}
           </button>
         </div>
 

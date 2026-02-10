@@ -23,7 +23,14 @@ const cardStyle = {
   marginBottom: '1.5rem',
 }
 
-const COLORS = ['#10b981', '#34d399', '#6ee7b7', '#22d3ee', '#a78bfa', '#f472b6']
+const COLORS = [
+  '#10b981', // verde esmeralda
+  '#3b82f6', // azul
+  '#f59e0b', // ámbar
+  '#8b5cf6', // violeta
+  '#ec4899', // rosa
+  '#06b6d4', // cyan
+]
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null
@@ -68,15 +75,43 @@ const CustomTooltip = ({ active, payload, label }) => {
   )
 }
 
+const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+
+function getMondayOfWeek(date) {
+  const d = new Date(date)
+  const day = d.getDay()
+  const diff = day === 0 ? -6 : 1 - day
+  const monday = new Date(d)
+  monday.setDate(d.getDate() + diff)
+  return monday
+}
+
+function getWeekDaysFromMonday(monday) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday)
+    d.setDate(monday.getDate() + i)
+    return d
+  })
+}
+
+function toYYYYMMDD(d) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 export default function Charts() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(null)
+  const today = toYYYYMMDD(new Date())
+  const [selectedDate, setSelectedDate] = useState(today)
 
   const loadData = async () => {
     try {
-      const result = await fetchThingSpeakData()
+      const result = await fetchThingSpeakData({ days: 14 })
       setData(result)
       setError(null)
     } catch (e) {
@@ -105,7 +140,7 @@ export default function Charts() {
             Gráficas
           </h1>
           <p style={{ color: 'var(--slate-400)', marginTop: '0.25rem' }}>
-            Datos en tiempo real desde ThingSpeak
+            Datos en tiempo real
           </p>
         </div>
         <div
@@ -152,8 +187,20 @@ export default function Charts() {
     )
   }
 
-  const chartData = parseFeedsToChartData(data?.feeds || [], data?.channel || {})
+  const rawChartData = parseFeedsToChartData(
+    data?.feeds || [],
+    data?.channel || {},
+    false
+  )
+  const chartData = rawChartData.filter((point) => {
+    if (!point.fullDate) return false
+    const pointDate = toYYYYMMDD(new Date(point.fullDate))
+    return pointDate === selectedDate
+  })
   const channel = data?.channel || {}
+
+  const mondayOfWeek = getMondayOfWeek(new Date())
+  const weekDays = getWeekDaysFromMonday(mondayOfWeek)
   const fieldMapping = THINGSPEAK_CONFIG.fieldMapping
   const fields = Object.keys(channel).filter((k) => k.startsWith('field') && channel[k])
 
@@ -175,7 +222,7 @@ export default function Charts() {
             Gráficas
           </h1>
           <p style={{ color: 'var(--slate-400)', marginTop: '0.25rem' }}>
-            Datos en tiempo real desde ThingSpeak
+            Datos en tiempo real
           </p>
         </div>
         <button
@@ -201,7 +248,7 @@ export default function Charts() {
         </button>
       </div>
 
-      {chartData.length === 0 ? (
+      {rawChartData.length === 0 ? (
         <div className="charts-empty" style={cardStyle}>
           No hay datos disponibles. Verifica que tu canal de ThingSpeak tenga datos y la
           configuración en <code>src/config.js</code>.
@@ -215,16 +262,81 @@ export default function Charts() {
             borderColor: 'rgba(16, 185, 129, 0.35)',
           }}
         >
-          <h2
-            style={{
-              fontSize: '1.25rem',
-              marginBottom: '1rem',
-              color: 'var(--green-400)',
-              fontWeight: 600,
-            }}
-          >
-            Evolución temporal
-          </h2>
+          <div style={{ marginBottom: '1rem' }}>
+            <h2
+              style={{
+                fontSize: '1.25rem',
+                color: 'var(--green-400)',
+                fontWeight: 600,
+                marginBottom: '0.75rem',
+              }}
+            >
+              Evolución temporal
+            </h2>
+            <p style={{ color: 'var(--slate-400)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>
+              Ver día (semana actual, lunes a domingo):
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+              {weekDays.map((d) => {
+                const dateStr = toYYYYMMDD(d)
+                const isSelected = dateStr === selectedDate
+                return (
+                  <button
+                    key={dateStr}
+                    type="button"
+                    onClick={() => setSelectedDate(dateStr)}
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderRadius: 8,
+                      border: `1px solid ${isSelected ? 'var(--green-500)' : 'var(--slate-600)'}`,
+                      background: isSelected ? 'rgba(16, 185, 129, 0.2)' : 'transparent',
+                      color: isSelected ? 'var(--green-400)' : 'var(--slate-400)',
+                      fontSize: '0.875rem',
+                      cursor: 'pointer',
+                      minWidth: 56,
+                    }}
+                  >
+                    {DAY_NAMES[d.getDay() === 0 ? 6 : d.getDay() - 1]} {d.getDate()}
+                  </button>
+                )
+              })}
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: '0.5rem', color: 'var(--slate-400)', fontSize: '0.875rem' }}>
+                <span>Otra fecha:</span>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  max={today}
+                  style={{
+                    padding: '0.4rem 0.5rem',
+                    borderRadius: 8,
+                    border: '1px solid var(--slate-600)',
+                    background: 'rgba(15, 23, 42, 0.8)',
+                    color: 'var(--slate-200)',
+                    fontSize: '0.875rem',
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
+          {chartData.length === 0 ? (
+            <div
+              className="charts-empty"
+              style={{
+                ...cardStyle,
+                marginTop: 0,
+                padding: '1.5rem',
+                borderColor: 'rgba(251, 191, 36, 0.4)',
+                background: 'rgba(251, 191, 36, 0.08)',
+                color: 'var(--slate-300)',
+              }}
+            >
+              No hay datos para el día seleccionado (
+              {new Date(selectedDate + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
+              ). Escoge otro día.
+            </div>
+          ) : (
           <div className="chart-container charts-container" style={{ height: 400 }}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
@@ -301,6 +413,7 @@ export default function Charts() {
               </ComposedChart>
             </ResponsiveContainer>
           </div>
+          )}
         </div>
       )}
     </div>

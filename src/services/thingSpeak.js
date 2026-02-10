@@ -2,9 +2,17 @@ import { THINGSPEAK_CONFIG } from '../config'
 
 const BASE_URL = 'https://api.thingspeak.com'
 
-export async function fetchThingSpeakData() {
+/**
+ * @param {Object} options
+ * @param {number} [options.days] - Número de días hacia atrás (1, 7, 30, etc.)
+ */
+export async function fetchThingSpeakData(options = {}) {
   const { channelId, readApiKey, results } = THINGSPEAK_CONFIG
-  let url = `${BASE_URL}/channels/${channelId}/feeds.json?results=${results}`
+  const { days } = options
+  let url = `${BASE_URL}/channels/${channelId}/feeds.json?results=${days ? Math.min(8000, results * Math.max(1, days)) : results}`
+  if (days) {
+    url += `&days=${days}`
+  }
   if (readApiKey) {
     url += `&api_key=${readApiKey}`
   }
@@ -14,14 +22,22 @@ export async function fetchThingSpeakData() {
   return data
 }
 
-export function parseFeedsToChartData(feeds, channel) {
+/**
+ * @param {Array} feeds
+ * @param {Object} channel
+ * @param {boolean} [showDate] - Si true, muestra fecha en el eje X (para rangos de varios días)
+ */
+export function parseFeedsToChartData(feeds, channel, showDate = false) {
   if (!feeds || !Array.isArray(feeds)) return []
   const fieldMapping = THINGSPEAK_CONFIG.fieldMapping
   const fieldNames = channel?.field1 ? Object.keys(channel).filter(k => k.startsWith('field')) : []
-  
+
   return feeds.map((feed) => {
+    const date = feed.created_at ? new Date(feed.created_at) : null
+    const timeStr = date ? date.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : ''
+    const dateStr = date ? date.toLocaleDateString('es', { day: '2-digit', month: '2-digit' }) : ''
     const point = {
-      time: feed.created_at ? new Date(feed.created_at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : '',
+      time: showDate ? `${dateStr} ${timeStr}` : timeStr,
       fullDate: feed.created_at,
     }
     fieldNames.forEach((field) => {

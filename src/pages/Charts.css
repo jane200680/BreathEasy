@@ -56,19 +56,15 @@
 }
 
 .charts-refresh-btn:hover {
-  transform: rotate(180deg) scale(1.05);
+  transform: scale(1.05);
 }
 
 .charts-refresh-btn:active {
-  transform: rotate(180deg) scale(0.95);
+  transform: scale(0.98);
 }
 
 .charts-refresh-btn.loading {
-  animation: chartsSpin 1s linear infinite;
-}
-
-@keyframes chartsSpin {
-  to { transform: rotate(360deg); }
+  opacity: 0.8;
 }
 
 .charts-loading {
