@@ -66,6 +66,10 @@ npm install
 npm run dev
 ```
 
+## Subir a GitHub
+
+Para publicar el proyecto en GitHub: **[GITHUB.md](GITHUB.md)** (crear repo, enlazar `origin`, `git push`).
+
 ## Scripts
 
 - `npm run dev` - Servidor de desarrollo
