@@ -9,9 +9,8 @@ export default function Login() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [appleLoading, setAppleLoading] = useState(false)
   const [resetSent, setResetSent] = useState(false)
-  const { login, user, resetPassword, loginWithGoogle, loginWithApple, useFirebase } = useAuth()
+  const { login, user, resetPassword, loginWithGoogle, useFirebase } = useAuth()
   const navigate = useNavigate()
 
   if (user) {
@@ -251,7 +250,7 @@ export default function Login() {
             type="button"
             disabled={!useFirebase || googleLoading}
             style={{
-              flex: 1,
+              width: '100%',
               padding: '0.75rem',
               minHeight: 48,
               background: 'rgba(30, 41, 59, 0.9)',
@@ -280,42 +279,7 @@ export default function Login() {
             }}
           >
             <span style={{ fontSize: '1.1rem' }}>G</span>
-            {googleLoading ? 'Conectando...' : 'Google'}
-          </button>
-          <button
-            type="button"
-            disabled={!useFirebase || appleLoading}
-            style={{
-              flex: 1,
-              padding: '0.75rem',
-              minHeight: 48,
-              background: 'rgba(30, 41, 59, 0.9)',
-              border: '1px solid rgba(71, 85, 105, 0.5)',
-              borderRadius: 12,
-              color: 'white',
-              fontSize: '0.9rem',
-              cursor: !useFirebase || appleLoading ? 'not-allowed' : 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              opacity: !useFirebase ? 0.6 : 1,
-            }}
-            onClick={async () => {
-              setError('')
-              setResetSent(false)
-              setAppleLoading(true)
-              try {
-                const result = await loginWithApple()
-                if (result.success) navigate('/')
-                else setError(result.error)
-              } finally {
-                setAppleLoading(false)
-              }
-            }}
-          >
-            <span style={{ fontSize: '1.1rem' }}></span>
-            {appleLoading ? 'Conectando...' : 'Apple'}
+            {googleLoading ? 'Conectando...' : 'Continuar con Google'}
           </button>
         </div>
 
